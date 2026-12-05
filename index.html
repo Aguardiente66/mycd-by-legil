@@ -726,7 +726,8 @@ function acStr(ac){return (ac||[]).map(function(c){return (c.name||(c.artist&&c.
 function luq(w){return w.replace(/([+\-&|!(){}\[\]^"~*?:\\\/])/g,'\\$1')}
 function mbQuery(q){
   var w=hnorm(q).replace(/[–—]/g,' ').split(/\s+/).filter(function(x){return x&&x!=='-'}).slice(0,8);
-  return w.map(function(x,i){var e=luq(x),t=(i===w.length-1&&x.length>2)?e+'*':e;return '(releasegroup:'+t+' OR artist:'+t+' OR release:'+t+')'}).join(' AND ');
+  if(!w.length)return '';
+  return w.map(function(x,i){var e=luq(x),c='releasegroup:'+e+'^3 OR artist:'+e+'^2 OR release:'+e;if(i===w.length-1&&x.length>2)c+=' OR releasegroup:'+e+'* OR artist:'+e+'*';return '+('+c+')'}).join(' ')+' primarytype:album^4';
 }
 function genres(list){
   return (list||[]).filter(function(g){return g&&g.name&&(g.count||0)>=0}).sort(function(a,b){return (b.count||0)-(a.count||0)})
@@ -754,7 +755,7 @@ function search(q){
   var ctl=tctl=new AbortController(),timed=false,to=setTimeout(function(){timed=true;ctl.abort()},15000),bc=q.replace(/[\s-]/g,'');
   var bar=/^\d{8,14}$/.test(bc),qs=bar?'barcode:'+bc:mbQuery(q);
   if(!qs)return Promise.resolve([]);
-  return mbGet((bar?'release':'release-group')+'/?limit=8&query='+encodeURIComponent(qs),ctl.signal).then(function(j){
+  return mbGet((bar?'release':'release-group')+'/?limit=10&query='+encodeURIComponent(qs),ctl.signal).then(function(j){
     if(bar)return (j.releases||[]).map(function(r){var g=r['release-group']||{};return{rg:g.id,rel:r.id,title:r.title,artist:acStr(r['artist-credit']),year:(r.date||'').slice(0,4),type:g['primary-type']||'',fmt:fmtOf(r.media),label:((r['label-info']||[])[0]||{}).label}});
     return (j['release-groups']||[]).map(function(g){return{rg:g.id,title:g.title,artist:acStr(g['artist-credit']),year:(g['first-release-date']||'').slice(0,4),type:g['primary-type']||'',tags:g.tags}});
   }).catch(function(e){
@@ -796,7 +797,7 @@ function pick(m){
   }).catch(function(){if(gen===pgen)$('scmsg').textContent='Pistes indisponibles (connexion ?). Tu peux enregistrer quand même.'});
 }
 function show(res){
-  var h='';res.slice(0,8).forEach(function(m,i){
+  var h='';res.slice(0,10).forEach(function(m,i){
     h+='<button type="button" data-i="'+i+'">'+(m.rg?'<img class="po cv" alt="" src="'+cov(m.rg)+'">':'')+'<span><b>'+esc(m.title)+'</b><br>'+esc([m.artist,m.year||'?',m.type&&m.type!=='Album'?m.type:'',m.fmt].filter(Boolean).join(' · '))+'</span></button>';
   });
   $('sg').innerHTML=h;
@@ -1018,7 +1019,7 @@ $('hres').onclick=function(e){
 function route(){var l=location.hash==='#liste';$('home').style.display=l?'none':'';$('app').style.display=l?'':'none';window.scrollTo(0,0);if(l)render();else hcount()}
 window.addEventListener('hashchange',route);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-$('ver').textContent='Version 1';
+$('ver').textContent='Version 2';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
