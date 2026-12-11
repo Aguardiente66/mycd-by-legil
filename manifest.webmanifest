@@ -1,7 +1,7 @@
 {
-  "name": "My CD",
-  "short_name": "My CD",
-  "description": "Ma collection de CD, vinyles et cassettes, simple et sans réseau",
+  "name": "My Music",
+  "short_name": "My Music",
+  "description": "Ma collection de musique (CD, vinyles, cassettes), simple et sans réseau",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
