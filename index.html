@@ -330,6 +330,10 @@ select option{color:#3b4fd8;background:#fff}
 #scl li{padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.08);background:none;box-shadow:none;border-radius:0;color:#e8edf7;display:block}
 #scl li.ok{color:#86efac}#scl li.ko{color:#fca5a5}#scl li.dup{color:#fcd34d}#scl li.wait{color:#c7d2fe}
 #scx{width:100%}
+#home.fit{padding-bottom:6px}
+#home.fit #hpic{max-width:none;margin:12px auto 0;object-fit:cover}
+#home.fit .sig{margin:8px 0 2px}
+#home.fit .cred{font-size:.72rem;line-height:1.3}
 </style>
 </head>
 <body>
@@ -1122,8 +1126,29 @@ $('hres').onclick=function(e){
   var a=b.getAttribute('data-h');
   if(a==='open'&&hid)open(hid);else if(a==='close'){$('hq').value='';hclear()}
 };
-function route(){var l=location.hash==='#liste';$('home').style.display=l?'none':'';$('app').style.display=l?'':'none';window.scrollTo(0,0);if(l)render()}
+function route(){var l=location.hash==='#liste';$('home').style.display=l?'none':'';$('app').style.display=l?'':'none';window.scrollTo(0,0);if(l)render();else homeFitSoon()}
 window.addEventListener('hashchange',route);
+/* ---- Accueil plein écran : tout tient dans la hauteur de l'écran ---- */
+function homeFit(){
+  var h=$('home'),im=$('hpic'),sw=$('hsw');if(h.style.display==='none')return;
+  if($('hres').innerHTML.trim()||im.style.display==='none'){h.classList.remove('fit');im.style.width=im.style.height=im.style.visibility='';sw.style.width='';return}
+  h.classList.add('fit');sw.style.width='';im.style.visibility='';im.style.width=im.style.height='0px';
+  var bp=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
+  function avail(){return window.innerHeight-(h.getBoundingClientRect().bottom+window.scrollY+bp)}
+  var cs=getComputedStyle(h),wmax=Math.min(h.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),800);
+  var a=avail();
+  if(a<170){var kw=sw.getBoundingClientRect().width,nw=Math.max(210,kw-(170-a)*1.6);if(nw<kw){sw.style.width=nw+'px';a=avail()}}
+  var size=Math.floor(Math.min(a,wmax));
+  if(size<80){im.style.visibility='hidden';size=0}
+  im.style.width=im.style.height=size+'px';
+}
+var hfT=0;function homeFitSoon(){cancelAnimationFrame(hfT);hfT=requestAnimationFrame(function(){hfT=requestAnimationFrame(homeFit)})}
+window.addEventListener('resize',homeFitSoon);window.addEventListener('orientationchange',homeFitSoon);window.addEventListener('load',homeFitSoon);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(homeFitSoon);
+$('hfx').addEventListener('toggle',homeFitSoon);
+new MutationObserver(homeFitSoon).observe($('hres'),{childList:true});
+$('hpic').addEventListener('load',homeFitSoon);
+homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 /* ---- Scan du code-barres (caméra) : un seul album, ou à la chaîne ---- */
 var SC={on:false,open:false,stream:null,det:null,zx:null,mode:'one',seen:{},queue:[],busy:false,n:0,unk:0,t:0},pbc='';
@@ -1195,7 +1220,7 @@ $('scx').onclick=scanClose;
 $('addc').onclick=function(){scanOpen('chain')};
 $('f-cam').onclick=function(){scanOpen('one')};
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 17';
+$('ver').textContent='Version 18';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
