@@ -334,6 +334,11 @@ select option{color:#3b4fd8;background:#fff}
 #home.fit #hpic{max-width:none;margin:12px auto 0;object-fit:cover}
 #home.fit .sig{margin:8px 0 2px}
 #home.fit .cred{font-size:.72rem;line-height:1.3}
+.cfx{margin:2px 0 10px;text-align:center}
+.cfx summary{font-size:.88rem;cursor:pointer;color:var(--mut);list-style-position:inside}
+.cfx[open] summary{margin-bottom:8px}
+.cfx .row{text-align:left}
+#f-chain{display:block;width:100%;margin:6px 0 0;padding:4px;background:none!important;border:0!important;box-shadow:none!important;font-size:.85rem;text-decoration:underline;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -358,11 +363,10 @@ select option{color:#3b4fd8;background:#fff}
 <main id="app" style="display:none">
   <div id="hd">
   <div class="ttl"><a class="back" href="#" aria-label="Accueil" title="Accueil"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg></a><h1><a href="#">Ma collection</a></h1><p class="sub" id="cnt"></p></div>
-  <button class="p" id="add" style="width:100%;margin-bottom:10px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Ajouter un album</button>
-  <button class="p" id="addc" style="width:100%;margin-bottom:10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Scanner mes disques à la chaîne</button>
   <div class="bar">
     <input id="q" type="search" placeholder="Rechercher un album, un artiste, un label…" aria-label="Rechercher">
   </div>
+  <details class="cfx" id="cfx"><summary>Filtres</summary>
   <div class="row">
     <select id="fs" aria-label="Filtrer par statut">
       <option value="">Tous les statuts</option><option value="a">À écouter</option><option value="v">Écoutés</option><option value="l">Prêtés</option>
@@ -377,6 +381,8 @@ select option{color:#3b4fd8;background:#fff}
       <option value="t">Tri : album</option><option value="ar">Tri : artiste</option><option value="yd">Année : récents d’abord</option><option value="ya">Année : anciens d’abord</option><option value="n">Ajoutés récemment</option>
     </select>
   </div>
+  </details>
+  <button class="p" id="add" style="width:100%;margin-bottom:10px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Ajouter à ma collection</button>
   <div id="bc"></div>
   </div>
   <ul id="list"></ul>
@@ -413,6 +419,7 @@ select option{color:#3b4fd8;background:#fff}
     <h1 id="edt">Ajouter un album</h1>
     <label for="f-t">Album (tape le titre et l’artiste, ou le code-barres)</label><input id="f-t" autocomplete="off">
     <button type="button" id="f-cam" class="cam"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Scanner le code-barres</button>
+    <button type="button" id="f-chain" class="lnk">Scanner plusieurs disques à la chaîne</button>
     <div class="sg" id="sg"></div>
     <label for="f-a">Artiste</label><input id="f-a" autocomplete="off">
     <div class="row">
@@ -1223,10 +1230,10 @@ function pump(){
   .then(function(){SC.busy=false;pump()});
 }
 $('scx').onclick=scanClose;
-$('addc').onclick=function(){scanOpen('chain')};
+$('f-chain').onclick=function(){close();setTimeout(function(){scanOpen('chain')},350)};
 $('f-cam').onclick=function(){scanOpen('one')};
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 22';
+$('ver').textContent='Version 23';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
