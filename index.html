@@ -1102,12 +1102,10 @@ function hfilm(id){
   lisResolve(d);
 }
 var hLogo=0;
-function hfit(){var f=document.querySelector('#hres .hf');if(!f)return;var im=f.querySelector('img,.nop'),sg=document.querySelector('#home .sig'),sw=$('hsw');if(!im||!sg)return;im.style.height='';
-  var tb=f.querySelector('.trk'),target=Math.min(560,Math.round(window.innerWidth*.78));
-  function calc(){var cur=im.getBoundingClientRect().height,bot=sg.getBoundingClientRect().bottom+window.scrollY-(tb?tb.offsetHeight+30:0);return cur+window.innerHeight-bot-8}
-  var h=calc();
-  if(h<target){var kw=sw.getBoundingClientRect().width,nw=Math.max(190,kw-(target-h)*1.6);if(nw<kw){sw.style.width=nw+'px';h=calc()}}
-  h=Math.round(Math.min(target,Math.max(h,hLogo,180)));im.style.height=h+'px'}
+function hfit(){var f=document.querySelector('#hres .hf');if(!f)return;var im=f.querySelector('img,.nop'),sg=document.querySelector('#home .sig');if(!im||!sg)return;
+  if(hLogo>0){im.style.height=hLogo+'px';return}
+  im.style.height='';var tb=f.querySelector('.trk'),cur=im.getBoundingClientRect().height,bot=sg.getBoundingClientRect().bottom+window.scrollY-(tb?tb.offsetHeight+30:0);
+  im.style.height=Math.max(180,Math.min(560,cur+window.innerHeight-bot-8))+'px'}
 window.addEventListener('resize',hfit);
 function hrefresh(){if(hid)hfilm(hid)}
 function hgo(){var v=$('hq').value.trim();if(!v){toast('Tape le titre d’un album ou un artiste.');return}var r=hfind(v);if(r.length===1)hfilm(r[0].id);else hlist(r)}
@@ -1233,7 +1231,7 @@ $('scx').onclick=scanClose;
 $('f-chain').onclick=function(){close();setTimeout(function(){scanOpen('chain')},350)};
 $('f-cam').onclick=function(){scanOpen('one')};
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 23';
+$('ver').textContent='Version 24';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
