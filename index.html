@@ -361,6 +361,7 @@ select option{color:#3b4fd8;background:#fff}
     <button id="hrnd"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4c6 0 6 10 12 10h2M3 17h4c2 0 3-1 4-2M14 8c1-1 2-1 5-1h2M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>On écoute quoi ce soir ?</button>
     <details class="hfx" id="hfx"><summary>Filtres du tirage</summary>
       <div class="hfr"><div><label for="hfg">Genre</label><select id="hfg"><option value="">Tous</option></select></div><div><label for="hfd">Décennie</label><select id="hfd"><option value="">Toutes</option></select></div></div>
+      <label for="hft" style="margin-top:10px">Type</label><select id="hft"><option value="">Tous</option><option value="Album">Albums</option><option value="Single">Singles</option><option value="EP">EP</option><option value="Compilation">Compilations</option></select>
       <label class="chk"><input type="checkbox" id="hfa"> Seulement les albums « À écouter »</label>
       <label for="hplat" style="margin-top:10px">Écouter avec</label><select id="hplat"><option>Spotify</option><option>Deezer</option><option>YouTube Music</option><option>Apple Music</option></select>
       <p class="m" id="hfn"></p>
@@ -388,6 +389,9 @@ select option{color:#3b4fd8;background:#fff}
   </div>
   <div class="row">
     <select id="fg" aria-label="Filtrer par genre"><option value="">Tous les genres</option></select>
+    <select id="ft" aria-label="Filtrer par type"><option value="">Tous les types</option><option value="Album">Albums</option><option value="Single">Singles</option><option value="EP">EP</option><option value="Compilation">Compilations</option></select>
+  </div>
+  <div class="row">
     <select id="so" aria-label="Trier">
       <option value="t">Tri : album</option><option value="ar">Tri : artiste</option><option value="yd">Année : récents d’abord</option><option value="ya">Année : anciens d’abord</option><option value="n">Ajoutés récemment</option>
     </select>
@@ -437,6 +441,7 @@ select option{color:#3b4fd8;background:#fff}
       <div><label for="f-y">Année</label><input id="f-y" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"></div>
       <div><label for="f-f">Format</label><select id="f-f"><option>CD</option><option>Vinyle</option><option>Cassette</option><option>Numérique</option></select></div>
     </div>
+    <label for="f-ty">Type</label><select id="f-ty"><option value="Album">Album</option><option value="Single">Single</option><option value="EP">EP</option><option value="Compilation">Compilation</option></select>
     <label for="f-e">Label / plateforme</label><select id="f-ep" aria-label="Plateforme" hidden><option value="">Choisir une plateforme…</option><option>Spotify</option><option>Deezer</option><option>Apple Music</option><option>Amazon Music</option><option>YouTube Music</option><option>Qobuz</option><option>Tidal</option><option>Bandcamp</option><option value="__o">Autre…</option></select><div class="dd" id="ep-dd" hidden><button type="button" id="ep-b" aria-haspopup="listbox" aria-expanded="false"><span id="ep-t">Choisir une plateforme…</span></button><ul id="ep-l" role="listbox" aria-label="Plateformes" hidden></ul></div><input id="f-e">
     <label for="f-g">Genres (séparés par des virgules)</label><input id="f-g" placeholder="Rock, Jazz">
     <div class="row">
@@ -484,6 +489,7 @@ function clean(a){
       if(typeof x.nd==='number'&&x.nd>0&&x.nd<100)d.nd=Math.round(x.nd);
       if(typeof x.mb==='string'&&PRE.test(x.mb))d.mb=x.mb;
       if(typeof x.bc==='string'&&/^\d{8,14}$/.test(x.bc))d.bc=x.bc;
+      if(['Single','EP','Compilation'].indexOf(x.ty)>-1)d.ty=x.ty;
       if(x.lk&&typeof x.lk==='object'){var lk={};['sp','dz','am','yt'].forEach(function(k){if(typeof x.lk[k]==='string'&&LKRE[k].test(x.lk[k]))lk[k]=x.lk[k].slice(0,300);if(typeof x.lk[k+'0']==='number')lk[k+'0']=x.lk[k+'0']});if(Object.keys(lk).length)d.lk=lk}
       if(typeof x.fo==='string'&&IDRE.test(x.fo))d.fo=x.fo;
       if(typeof x.dt==='number')d.dt=x.dt;
@@ -663,7 +669,7 @@ function render(){
   var fge=$('fg'),cv=fge.value,oh='<option value="">Tous les genres</option>';
   Object.keys(gs).sort().forEach(function(g){oh+='<option>'+esc(g)+'</option>'});
   fge.innerHTML=oh;fge.value=cv;
-  var q=$('q').value.trim().toLowerCase(),fs=$('fs').value,ff=$('ff').value,fg=fge.value,so=$('so').value;
+  var q=$('q').value.trim().toLowerCase(),fs=$('fs').value,ff=$('ff').value,ft=$('ft').value,fg=fge.value,so=$('so').value;
   function yr(d){var y=parseInt(d.y,10);return isNaN(y)?null:y}
   function cmp(a,b){
     if(so==='yd'||so==='ya'){var x=yr(a),y=yr(b);if(x===null&&y!==null)return 1;if(y===null&&x!==null)return -1;if(x!==y)return so==='yd'?y-x:x-y}
@@ -671,10 +677,11 @@ function render(){
     else if(so==='ar'){var c=(a.a||'').localeCompare(b.a||'','fr',{sensitivity:'base'});if(c)return c;var ya=yr(a),yb=yr(b);if(ya!==yb&&ya!==null&&yb!==null)return ya-yb}
     return a.t.localeCompare(b.t,'fr',{sensitivity:'base'});
   }
-  var active=!!(q||fs||ff||fg);
+  var active=!!(q||fs||ff||fg||ft);
   var r=discs.filter(function(d){
     if(!active&&(d.fo||null)!==cwd)return false;
     if(ff&&d.f!==ff)return false;
+    if(ft&&(d.ty||'Album')!==ft)return false;
     if(fg&&(d.g||[]).indexOf(fg)<0)return false;
     if(fs==='l'&&!d.l)return false;
     if((fs==='a'||fs==='v')&&d.s!==fs)return false;
@@ -696,7 +703,7 @@ function render(){
   }
   $('bc').innerHTML=bc;
   r.forEach(function(d){
-    h+='<li data-id="'+d.id+'" tabindex="0"><div class="sp '+cls(d.f)+'"></div>'+(d.p?'<img class="po cv" alt="" draggable="false" loading="lazy" src="'+cov(d.p)+'">':'')+'<div class="in"><div class="t">'+esc(d.t)+'</div><div class="m">'+esc([d.a,d.y,d.f+(d.nd>1?' ×'+d.nd:''),(d.g||[]).slice(0,2).join('/')].filter(Boolean).join(' · '))+'</div>'+
+    h+='<li data-id="'+d.id+'" tabindex="0"><div class="sp '+cls(d.f)+'"></div>'+(d.p?'<img class="po cv" alt="" draggable="false" loading="lazy" src="'+cov(d.p)+'">':'')+'<div class="in"><div class="t">'+esc(d.t)+'</div><div class="m">'+esc([d.a,d.y,d.f+(d.nd>1?' ×'+d.nd:''),d.ty,(d.g||[]).slice(0,2).join('/')].filter(Boolean).join(' · '))+'</div>'+
     '<span class="tag '+(d.s==='v'?'v':'')+'">'+(d.s==='v'?'Écouté':'À écouter')+'</span>'+(d.l?'<span class="tag l">Prêté à '+esc(d.l)+'</span>':'')+'</div></li>';
   });
   $('list').innerHTML=h||'<div class="empty">'+(active?'Aucun résultat avec ces filtres.':cwd?'Ce dossier est vide.':'Ta collection est vide. Appuie sur « Ajouter un album » pour saisir le premier.')+'</div>';
@@ -719,7 +726,7 @@ document.addEventListener('click',function(e){if(!l.hidden&&!$('ep-dd').contains
 })();
 /* menus déroulants aux couleurs de l'application */
 (function(){
-var SEL=['fs','ff','fg','so','f-f','f-d','f-s'],GD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),GI=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex'),all=[];
+var SEL=['fs','ff','fg','ft','so','f-f','f-ty','f-d','f-s'],GD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),GI=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex'),all=[];
 function closeAll(except){all.forEach(function(o){if(o!==except)o.close()})}
 function dd(sel){
   var wrap=document.createElement('div');wrap.className='dd2';
@@ -749,7 +756,7 @@ document.addEventListener('click',function(e){all.forEach(function(o){if(!o.wrap
 function open(id){
   cur=id;var d=items.filter(function(x){return x.id===id})[0]||{f:'CD',s:'a'};
   $('edt').textContent=id?'Modifier l’album':'Ajouter un album';if(tctl)tctl.abort();pgen++;
-  $('f-t').value=d.t||'';$('f-a').value=d.a||'';$('f-y').value=d.y||'';$('f-f').value=d.f||'CD';mbid=d.mb||'';pbc=d.bc||'';$('f-nd').value=d.nd||'';$('f-e').value=d.e||'';epSync();
+  $('f-t').value=d.t||'';$('f-a').value=d.a||'';$('f-y').value=d.y||'';$('f-f').value=d.f||'CD';mbid=d.mb||'';pbc=d.bc||'';$('f-ty').value=d.ty||'Album';$('f-nd').value=d.nd||'';$('f-e').value=d.e||'';epSync();
   poster=d.p||'';$('sg').innerHTML='';$('f-g').value=(d.g||[]).join(', ');
   var fs0=items.filter(function(x){return x.k==='f'});
   function fp(f){var o=f.t,c=f.par||null,k=0;while(c&&k++<20){var q0=fs0.filter(function(x){return x.id===c})[0];if(!q0)break;o=q0.t+' / '+o;c=q0.par||null}return o}
@@ -765,7 +772,7 @@ $('cancel').onclick=close;
 $('save').onclick=function(){
   var t=$('f-t').value.trim();
   if(!t){$('scmsg').textContent='Le titre de l’album est obligatoire.';$('f-t').focus();return}
-  var d={id:cur||uid(),t:t,a:$('f-a').value.trim(),y:$('f-y').value.replace(/\D/g,'').slice(0,4),f:$('f-f').value,e:$('f-e').value.trim(),fo:$('f-d').value||null,p:(PRE.test(poster)?poster:''),g:$('f-g').value.split(',').map(function(x){return x.trim()}).filter(Boolean),dt:((items.filter(function(x){return x.id===cur})[0]||{}).dt||Date.now()),u:Date.now(),s:$('f-s').value,l:$('f-l').value.trim(),n:$('f-n').value.trim(),rt:(function(v){return v>0&&v<1000?v:undefined})(parseInt($('f-r').value,10)),nd:(function(v){return v>0&&v<100?v:undefined})(parseInt($('f-nd').value,10)),tr:$('f-o').value.trim()||undefined,mb:(PRE.test(mbid)?mbid:undefined),bc:(/^\d{8,14}$/.test(pbc)?pbc:undefined)};
+  var d={id:cur||uid(),t:t,a:$('f-a').value.trim(),y:$('f-y').value.replace(/\D/g,'').slice(0,4),f:$('f-f').value,e:$('f-e').value.trim(),fo:$('f-d').value||null,p:(PRE.test(poster)?poster:''),g:$('f-g').value.split(',').map(function(x){return x.trim()}).filter(Boolean),dt:((items.filter(function(x){return x.id===cur})[0]||{}).dt||Date.now()),u:Date.now(),s:$('f-s').value,l:$('f-l').value.trim(),n:$('f-n').value.trim(),rt:(function(v){return v>0&&v<1000?v:undefined})(parseInt($('f-r').value,10)),nd:(function(v){return v>0&&v<100?v:undefined})(parseInt($('f-nd').value,10)),tr:$('f-o').value.trim()||undefined,mb:(PRE.test(mbid)?mbid:undefined),bc:(/^\d{8,14}$/.test(pbc)?pbc:undefined),ty:($('f-ty').value!=='Album'?$('f-ty').value:undefined)};
   var od=cur&&items.filter(function(x){return x.id===cur})[0];if(od&&od.lk&&od.t===d.t&&od.a===d.a)d.lk=od.lk;
   if(cur){items=items.map(function(x){return x.id===cur?d:x})}else{items.push(d)}
   save();close();render();
@@ -777,7 +784,7 @@ $('del').onclick=function(){
 function go(li){if(sup||!li)return;var f=li.getAttribute('data-fid');if(f){cwd=f;navPush('dir',f);render()}else open(li.getAttribute('data-id'))}
 $('list').onclick=function(e){go(e.target.closest('li'))};
 $('list').onkeydown=function(e){if(e.key==='Enter')go(e.target.closest('li'))};
-['q','fs','ff','fg','so'].forEach(function(i){$(i).oninput=render});
+['q','fs','ff','fg','ft','so'].forEach(function(i){$(i).oninput=render});
 function rint(n){var lim=4294967296-(4294967296%n),a=new Uint32Array(1);if(!window.crypto||!crypto.getRandomValues)return Math.floor(Math.random()*n);do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
 /* ---- MusicBrainz (gratuit, sans clé) : une requête par seconde au maximum ---- */
 var MB='https://musicbrainz.org/ws/2/',mbq=Promise.resolve(),mbLast=0,mbid='',pgen=0;
@@ -796,6 +803,7 @@ function mbGet(path,signal,tries){
     return new Promise(function(r){setTimeout(r,1500*(tries+1))}).then(function(){return mbGet(path,signal,tries+1)});
   });
 }
+function tyOf(pt,st){st=st||[];if(st.indexOf('Compilation')>-1)return 'Compilation';return pt==='Single'?'Single':pt==='EP'?'EP':'Album'}
 function acStr(ac){return (ac||[]).map(function(c){return (c.name||(c.artist&&c.artist.name)||'')+(c.joinphrase||'')}).join('').trim()}
 function luq(w){return w.replace(/([+\-&|!(){}\[\]^"~*?:\\\/])/g,'\\$1')}
 function mbQuery(q){
@@ -832,8 +840,8 @@ function search(q){
   var bar=/^\d{8,14}$/.test(bc),qs=bar?bcQuery(bc):mbQuery(q);
   if(!qs)return Promise.resolve([]);
   return mbGet((bar?'release':'release-group')+'/?limit=10&query='+encodeURIComponent(qs),ctl.signal).then(function(j){
-    if(bar)return (j.releases||[]).map(function(r){var g=r['release-group']||{};return{rg:g.id,rel:r.id,bc:bc,title:r.title,artist:acStr(r['artist-credit']),year:(r.date||'').slice(0,4),type:g['primary-type']||'',fmt:fmtOf(r.media),label:((r['label-info']||[])[0]||{}).label}});
-    return (j['release-groups']||[]).map(function(g){return{rg:g.id,title:g.title,artist:acStr(g['artist-credit']),year:(g['first-release-date']||'').slice(0,4),type:g['primary-type']||'',tags:g.tags}});
+    if(bar)return (j.releases||[]).map(function(r){var g=r['release-group']||{};return{rg:g.id,rel:r.id,bc:bc,ty:tyOf(g['primary-type'],g['secondary-types']),title:r.title,artist:acStr(r['artist-credit']),year:(r.date||'').slice(0,4),type:g['primary-type']||'',fmt:fmtOf(r.media),label:((r['label-info']||[])[0]||{}).label}});
+    return (j['release-groups']||[]).map(function(g){return{rg:g.id,ty:tyOf(g['primary-type'],g['secondary-types']),title:g.title,artist:acStr(g['artist-credit']),year:(g['first-release-date']||'').slice(0,4),type:g['primary-type']||'',tags:g.tags}});
   }).catch(function(e){
     if(e&&e.name==='AbortError'&&!timed)return null;
     $('scmsg').textContent=timed?'Recherche trop lente : réessaie.':'Recherche impossible pour le moment (hors ligne ?).';return [];
@@ -861,7 +869,7 @@ function pick(m){
   $('f-t').value=m.title||'';$('f-a').value=m.artist||'';$('f-y').value=m.year||'';
   if(m.fmt)$('f-f').value=m.fmt;
   epSync();
-  poster=PRE.test(m.rg||'')?m.rg:'';mbid='';pbc=m.bc||'';$('f-g').value=genres(m.tags).join(', ');
+  poster=PRE.test(m.rg||'')?m.rg:'';mbid='';pbc=m.bc||'';if(m.ty)$('f-ty').value=m.ty;$('f-g').value=genres(m.tags).join(', ');
   $('sg').innerHTML='';$('scmsg').textContent='Recherche des pistes…';
   details(m,$('f-f').value).then(function(o){
     if(gen!==pgen)return;
@@ -1085,7 +1093,7 @@ function lisResolve(d){
     var a=$('lisA');if(a&&hid===id&&u){var t=document.createElement('div');t.innerHTML=lisA(u,p,true);a.replaceWith(t.firstChild)}
   });
 }
-function hpool(){var g=$('hfg').value,dc=$('hfd').value,ae=$('hfa').checked;return discsAll().filter(function(d){if(!hsup(d))return false;if(g&&(d.g||[]).indexOf(g)<0)return false;if(dc){var y=parseInt(d.y,10);if(!(y>=+dc&&y<+dc+10))return false}if(ae&&d.s==='v')return false;return true})}
+function hpool(){var g=$('hfg').value,dc=$('hfd').value,ae=$('hfa').checked,ty=$('hft').value;return discsAll().filter(function(d){if(!hsup(d))return false;if(g&&(d.g||[]).indexOf(g)<0)return false;if(dc){var y=parseInt(d.y,10);if(!(y>=+dc&&y<+dc+10))return false}if(ae&&d.s==='v')return false;if(ty&&(d.ty||'Album')!==ty)return false;return true})}
 function hfxN(){var n=hpool().length;$('hfn').textContent=n?n+(n>1?' albums dans le tirage':' album dans le tirage'):'Aucun album ne correspond : élargis les filtres ou tourne la molette.'}
 function hfxFill(){
   var gs={},ds={},all=discsAll();all.forEach(function(d){(d.g||[]).forEach(function(g){gs[g]=(gs[g]||0)+1});var y=parseInt(d.y,10);if(y>1800)ds[Math.floor(y/10)*10]=1});
@@ -1108,7 +1116,7 @@ function fmtDur(m){if(!(m>0))return '';return m<60?m+' min':Math.floor(m/60)+' h
 function hfilm(id){
   var d=items.filter(function(x){return x.id===id&&x.k!=='f'&&!x.del})[0];if(!d){hclear();return}
   var was=hid;hid=id;if(!was&&!(history.state&&history.state.k==='film'))navPush('film');$('hpic').style.display='none';
-  var meta=[d.y,d.f+(d.nd>1?' ×'+d.nd:''),fmtDur(d.rt),(d.g||[]).slice(0,3).join(', '),d.e].filter(Boolean).join(' · ');
+  var meta=[d.y,d.f+(d.nd>1?' ×'+d.nd:''),d.ty,fmtDur(d.rt),(d.g||[]).slice(0,3).join(', '),d.e].filter(Boolean).join(' · ');
   $('hres').innerHTML='<div class="hf">'+(d.p?'<img class="cv" data-t="'+esc(d.t)+'" alt="Pochette de '+esc(d.t)+'" draggable="false" src="'+cov(d.p,500)+'">':'<div class="nop">'+esc(d.t)+'</div>')+'<div class="t">'+esc(d.t)+'</div>'+(d.a?'<div class="ar">'+esc(d.a)+'</div>':'')+'<div class="m">'+esc(meta)+'</div>'+lisBtn(d)+(d.tr&&d.tr.trim()?'<div class="hnl">Pistes</div><div class="hn trk">'+esc(d.tr)+'</div>':'')+(d.n&&d.n.trim()?'<div class="hnl">Notes</div><div class="hn">'+esc(d.n)+'</div>':'')+'<div class="acts" style="justify-content:center;margin-top:10px"><button data-h="open">Ouvrir la fiche</button><button data-h="close">Fermer</button></div></div>';
   hfit();
   lisResolve(d);
@@ -1130,7 +1138,7 @@ Array.prototype.forEach.call(bs,function(b){b.onclick=function(){setV(b.dataset.
 sw.querySelector('.kb').onclick=function(){setV(V[(V.indexOf(sw.dataset.v)+1)%4])};
 var sv='all';try{sv=localStorage.getItem('mycd-sw')||'all'}catch(x){}
 var kn=sw.querySelector('.kn');kn.style.transition='none';setV(sv,true);void sw.offsetWidth;kn.style.transition='';})();
-['hfg','hfd','hfa'].forEach(function(k){$(k).onchange=hfxN});
+['hfg','hfd','hft','hfa'].forEach(function(k){$(k).onchange=hfxN});
 $('plat').value=$('hplat').value=plat();
 $('plat').onchange=$('hplat').onchange=function(){var v=this.value;try{localStorage.setItem('mycd-plat',v)}catch(e){}$('plat').value=$('hplat').value=v;if(hid)hfilm(hid);else hrefresh()};
 $('hq').oninput=function(){var v=this.value.trim();if(!v){hclear();return}hlist(hfind(v))};
@@ -1226,12 +1234,12 @@ function pump(){
   mbGet('release/?limit=3&query='+encodeURIComponent(bcQuery(j.code))).then(function(r){
     var rel=(r.releases||[])[0];
     if(!rel){j.li.textContent=j.code+' : code inconnu de MusicBrainz';j.li.className='ko';SC.unk++;return}
-    var g=rel['release-group']||{},m={rg:g.id,rel:rel.id,title:rel.title,artist:acStr(rel['artist-credit']),year:(rel.date||'').slice(0,4),fmt:fmtOf(rel.media)};
+    var g=rel['release-group']||{},m={rg:g.id,rel:rel.id,ty:tyOf(g['primary-type'],g['secondary-types']),title:rel.title,artist:acStr(rel['artist-credit']),year:(rel.date||'').slice(0,4),fmt:fmtOf(rel.media)};
     j.li.textContent=m.title+(m.artist?' – '+m.artist:'')+' : pistes…';
     var f=m.fmt&&m.fmt!=='Numérique'?m.fmt:$('scfm').value;
     return details(m,f).catch(function(){return null}).then(function(o){
       var d={id:uid(),t:S(m.title,200)||j.code,a:S(m.artist,200),y:(o&&o.ry)||m.year,f:f,e:(o&&o.label)||'',fo:cwd||null,
-        p:(o&&PRE.test(o.rg||''))?o.rg:(PRE.test(m.rg||'')?m.rg:''),g:o?o.g:[],dt:Date.now(),u:Date.now(),s:'a',l:'',n:'',bc:j.code};
+        p:(o&&PRE.test(o.rg||''))?o.rg:(PRE.test(m.rg||'')?m.rg:''),g:o?o.g:[],dt:Date.now(),u:Date.now(),s:'a',l:'',n:'',bc:j.code};if(m.ty&&m.ty!=='Album')d.ty=m.ty;
       if(o){if(o.tr)d.tr=o.tr;if(o.min)d.rt=o.min;if(o.nd)d.nd=o.nd;if(o.rel)d.mb=o.rel}
       items.push(d);save();render();SC.n++;
       j.li.textContent='✓ '+d.t+(d.a?' – '+d.a:'')+(d.tr?'':' (sans pistes)');j.li.className='ok';
@@ -1243,7 +1251,7 @@ $('scx').onclick=scanClose;
 $('f-chain').onclick=function(){close();setTimeout(function(){scanOpen('chain')},350)};
 $('f-cam').onclick=function(){scanOpen('one')};
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 26';
+$('ver').textContent='Version 27';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
