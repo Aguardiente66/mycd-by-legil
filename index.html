@@ -349,6 +349,20 @@ select option{color:#3b4fd8;background:#fff}
 .cfx summary .acts{position:absolute;left:0;top:50%;transform:translateY(-50%)}
 .cfx .flt{font-size:1.02rem;font-weight:600}
 .cfx summary #cnt{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;font-family:'Archivo Black',Inter,sans-serif!important;font-weight:400!important;color:#fff!important;-webkit-text-fill-color:#fff;border:0!important;background:radial-gradient(ellipse 60% 120% at 20% 60%,rgba(90,58,208,.85),transparent 75%),radial-gradient(ellipse 50% 120% at 80% 35%,rgba(202,100,246,.8),transparent 75%),#06050f!important;box-shadow:inset 0 0 8px 2px rgba(5,6,20,.7),0 3px 10px rgba(120,80,255,.3)!important;text-shadow:0 1px 4px rgba(5,6,30,.7);font-size:.7rem;padding:3px 9px;border-radius:99px;white-space:nowrap;}
+/* harmonisation v28 */
+.hfx summary{list-style:none;font-size:1.02rem;font-weight:600;color:var(--mut);cursor:pointer}
+.hfx summary::-webkit-details-marker{display:none}
+.hfx summary::before{content:'▸ '}.hfx[open] summary::before{content:'▾ '}
+#ed .sheet #f-t::placeholder{color:#fff;opacity:.92}
+#ed .sheet #f-cam{background-color:#06050f!important;background-image:var(--au)!important;background-origin:border-box;color:#fff!important;border:0!important;box-shadow:inset 0 0 12px 3px rgba(5,6,20,.7),0 4px 12px rgba(120,80,255,.22)!important;text-shadow:0 1px 5px rgba(5,6,30,.7)}
+#ed .sheet #f-cam{margin-top:14px}
+#ed .edh{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+#ed .edh::before,#ed .edh::after{content:"";flex:1;height:2px;border-radius:2px}
+#ed .edh::before{background:linear-gradient(90deg,transparent,#a9b9e3)}
+#ed .edh::after{background:linear-gradient(270deg,transparent,#a9b9e3)}
+#ed .edh #edt{margin:0;flex:none;text-align:center}
+#ed .edact{margin:14px 0 6px}
+#f-man{display:inline;background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0 0 0 4px;text-decoration:underline;color:inherit;font:inherit;cursor:pointer}
 #f-chain{display:block;width:100%;margin:6px 0 0;padding:4px;background:none!important;border:0!important;box-shadow:none!important;font-size:.85rem;text-decoration:underline;color:var(--mut)}
 </style>
 </head>
@@ -431,11 +445,18 @@ select option{color:#3b4fd8;background:#fff}
 </div>
 <div id="ed" role="dialog" aria-modal="true" aria-label="Fiche de l’album">
   <div class="sheet">
-    <h1 id="edt">Ajouter un album</h1>
-    <label for="f-t">Album (tape le titre et l’artiste, ou le code-barres)</label><input id="f-t" autocomplete="off">
+    <div class="edh"><h1 id="edt">Ajouter un album</h1></div>
+    <label for="f-t">Album (tape le titre et l’artiste, ou le code-barres)</label><input id="f-t" autocomplete="off" placeholder="Tape le titre et le nom de l’artiste">
+    <div class="sg" id="sg"></div>
+    <div class="msg" id="scmsg"></div>
     <button type="button" id="f-cam" class="cam"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Scanner le code-barres</button>
     <button type="button" id="f-chain" class="lnk">Scanner plusieurs disques à la chaîne</button>
-    <div class="sg" id="sg"></div>
+    <div class="foot edact">
+      <button class="p" id="save">Enregistrer</button>
+      <button id="cancel">Annuler</button>
+      <button class="del" id="del">Supprimer</button>
+    </div>
+    <div id="edf" hidden>
     <label for="f-a">Artiste</label><input id="f-a" autocomplete="off">
     <div class="row">
       <div><label for="f-y">Année</label><input id="f-y" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"></div>
@@ -450,16 +471,11 @@ select option{color:#3b4fd8;background:#fff}
     </div>
     <label for="f-o">Pistes (une par ligne)</label><textarea id="f-o" rows="6" maxlength="8000" placeholder="01. Titre (3:45)"></textarea>
     <label for="f-d">Dossier</label><select id="f-d"></select>
-    <div class="msg" id="scmsg"></div>
     <div class="row">
       <div><label for="f-s">Statut</label><select id="f-s"><option value="a">À écouter</option><option value="v">Écouté</option></select></div>
       <div><label for="f-l">Prêté à</label><input id="f-l" placeholder="Vide = chez toi"></div>
     </div>
     <label for="f-n">Notes</label><textarea id="f-n" rows="3" maxlength="2000"></textarea>
-    <div class="foot">
-      <button class="p" id="save">Enregistrer</button>
-      <button id="cancel">Annuler</button>
-      <button class="del" id="del">Supprimer</button>
     </div>
   </div>
 </div>
@@ -726,7 +742,7 @@ document.addEventListener('click',function(e){if(!l.hidden&&!$('ep-dd').contains
 })();
 /* menus déroulants aux couleurs de l'application */
 (function(){
-var SEL=['fs','ff','fg','ft','so','f-f','f-ty','f-d','f-s'],GD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),GI=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex'),all=[];
+var SEL=['fs','ff','fg','ft','so','f-f','f-ty','f-d','f-s','hfg','hfd','hft','hplat'],GD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),GI=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex'),all=[];
 function closeAll(except){all.forEach(function(o){if(o!==except)o.close()})}
 function dd(sel){
   var wrap=document.createElement('div');wrap.className='dd2';
@@ -756,7 +772,7 @@ document.addEventListener('click',function(e){all.forEach(function(o){if(!o.wrap
 function open(id){
   cur=id;var d=items.filter(function(x){return x.id===id})[0]||{f:'CD',s:'a'};
   $('edt').textContent=id?'Modifier l’album':'Ajouter un album';if(tctl)tctl.abort();pgen++;
-  $('f-t').value=d.t||'';$('f-a').value=d.a||'';$('f-y').value=d.y||'';$('f-f').value=d.f||'CD';mbid=d.mb||'';pbc=d.bc||'';$('f-ty').value=d.ty||'Album';$('f-nd').value=d.nd||'';$('f-e').value=d.e||'';epSync();
+  $('f-t').value=d.t||'';$('f-a').value=d.a||'';$('f-y').value=d.y||'';$('f-f').value=d.f||'CD';$('edf').hidden=!id;mbid=d.mb||'';pbc=d.bc||'';$('f-ty').value=d.ty||'Album';$('f-nd').value=d.nd||'';$('f-e').value=d.e||'';epSync();
   poster=d.p||'';$('sg').innerHTML='';$('f-g').value=(d.g||[]).join(', ');
   var fs0=items.filter(function(x){return x.k==='f'});
   function fp(f){var o=f.t,c=f.par||null,k=0;while(c&&k++<20){var q0=fs0.filter(function(x){return x.id===c})[0];if(!q0)break;o=q0.t+' / '+o;c=q0.par||null}return o}
@@ -865,7 +881,7 @@ function details(m,f){
   });
 }
 function pick(m){
-  var gen=++pgen;
+  var gen=++pgen;edShow();
   $('f-t').value=m.title||'';$('f-a').value=m.artist||'';$('f-y').value=m.year||'';
   if(m.fmt)$('f-f').value=m.fmt;
   epSync();
@@ -882,12 +898,13 @@ function pick(m){
     epSync();growN();
   }).catch(function(){if(gen===pgen)$('scmsg').textContent='Pistes indisponibles (connexion ?). Tu peux enregistrer quand même.'});
 }
+function edShow(){$('edf').hidden=false}
 function show(res){
   var h='';res.slice(0,10).forEach(function(m,i){
     h+='<button type="button" data-i="'+i+'">'+(m.rg?'<img class="po cv" alt="" src="'+cov(m.rg)+'">':'')+'<span><b>'+esc(m.title)+'</b><br>'+esc([m.artist,m.year||'?',m.type&&m.type!=='Album'?m.type:'',m.fmt].filter(Boolean).join(' · '))+'</span></button>';
   });
   $('sg').innerHTML=h;
-  if(!res.length)$('scmsg').textContent=/^\d{8,14}$/.test($('f-t').value.replace(/[\s-]/g,''))?'Code-barres inconnu de MusicBrainz : tape plutôt le titre et l’artiste.':'Aucun album trouvé : essaie avec le nom de l’artiste, ou saisis la fiche à la main.';
+  if(!res.length){$('scmsg').innerHTML='';$('scmsg').appendChild(document.createTextNode(/^\d{8,14}$/.test($('f-t').value.replace(/[\s-]/g,''))?'Code-barres inconnu de MusicBrainz : tape plutôt le titre et l’artiste.':'Aucun album trouvé : essaie avec le nom de l’artiste. '));var mb=document.createElement('button');mb.type='button';mb.className='lnk';mb.id='f-man';mb.textContent='Saisir la fiche à la main';mb.onclick=edShow;$('scmsg').appendChild(mb)}
   $('sg').onclick=function(e){var b=e.target.closest('button');if(!b)return;pick(res[+b.getAttribute('data-i')])};
 }
 $('f-t').oninput=function(){
@@ -1251,7 +1268,7 @@ $('scx').onclick=scanClose;
 $('f-chain').onclick=function(){close();setTimeout(function(){scanOpen('chain')},350)};
 $('f-cam').onclick=function(){scanOpen('one')};
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 27';
+$('ver').textContent='Version 28';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
