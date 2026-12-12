@@ -1137,7 +1137,7 @@ function homeFit(){
   function avail(){return window.innerHeight-(h.getBoundingClientRect().bottom+window.scrollY+bp)}
   var cs=getComputedStyle(h),wmax=Math.min(h.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),800);
   var a=avail();
-  var T=Math.min(wmax,Math.round(window.innerWidth*.64));if(a<T){var kw=sw.getBoundingClientRect().width,nw=Math.max(190,kw-(T-a)*1.6);if(nw<kw){sw.style.width=nw+'px';a=avail()}}
+  var T=Math.min(wmax,Math.round(window.innerWidth*.78));if(a<T){var kw=sw.getBoundingClientRect().width,nw=Math.max(190,kw-(T-a)*1.6);if(nw<kw){sw.style.width=nw+'px';a=avail()}}
   var size=Math.floor(Math.min(a,wmax));
   if(size<80){im.style.visibility='hidden';size=0}
   im.style.width=im.style.height=size+'px';
@@ -1220,7 +1220,7 @@ $('scx').onclick=scanClose;
 $('addc').onclick=function(){scanOpen('chain')};
 $('f-cam').onclick=function(){scanOpen('one')};
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 19';
+$('ver').textContent='Version 20';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
