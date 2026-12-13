@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test playlists – My Music</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#0b0b2e;color:#e8edf7;line-height:1.4}
+h1{font-size:1.25rem;margin:0 0 4px}h2{font-size:1rem;margin:22px 0 6px;color:#c4b5fd}
+p.m{color:#9aa8c4;font-size:.88rem;margin:4px 0 10px}
+input,textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid #4b4f8a;background:#14153a;color:#fff;font-size:.95rem}
+textarea{min-height:70px}
+button{margin-top:8px;padding:10px 16px;border-radius:99px;border:0;font-weight:700;color:#fff;background:linear-gradient(90deg,#8b3dff,#4b6bff 60%,#22c3ff);font-size:.95rem}
+.r{margin-top:10px;padding:10px 12px;border-radius:12px;background:#14153a;font-size:.9rem;white-space:pre-wrap;word-break:break-word}
+.ok{color:#86efac}.ko{color:#fca5a5}.wa{color:#fcd34d}
+.pl{display:flex;gap:10px;align-items:center;margin:6px 0}.pl img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+</style>
+</head>
+<body>
+<h1>Test des playlists</h1>
+<p class="m">Page de test, sans rapport avec ta collection. Elle vérifie ce qu'une appli web peut récupérer à partir d'un lien de playlist. Envoie-moi une capture des résultats.</p>
+
+<h2>1. Une playlist (Spotify ou Deezer)</h2>
+<p class="m">Dans Spotify ou Deezer : Partager → Copier le lien, puis colle-le ici. Tu peux aussi coller tout le texte reçu en partageant vers une note.</p>
+<textarea id="t1" placeholder="Colle le lien (ou le texte partagé)"></textarea>
+<button id="b1">Tester</button>
+<div class="r" id="r1">En attente…</div>
+
+<h2>2. Toutes les playlists d'un profil Deezer</h2>
+<p class="m">Colle le lien de ton profil Deezer, ou seulement son numéro (visible sur deezer.com dans l'adresse de ton profil : …/profile/123456789).</p>
+<input id="t2" placeholder="Lien ou numéro du profil Deezer">
+<button id="b2">Tester</button>
+<div class="r" id="r2">En attente…</div>
+
+<script>
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function line(el,cls,txt){el.innerHTML+='<div class="'+cls+'">'+esc(txt)+'</div>'}
+function jsonp(url,ms){return new Promise(function(ok,ko){var cb='cb'+Date.now()+Math.floor(Math.random()*1e5),s=document.createElement('script'),t=setTimeout(function(){done();ko(new Error('délai dépassé'))},ms||8000);
+  function done(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()}
+  window[cb]=function(j){done();ok(j)};s.onerror=function(){done();ko(new Error('chargement refusé'))};s.src=url+(url.indexOf('?')>-1?'&':'?')+'output=jsonp&callback='+cb;document.head.appendChild(s)})}
+function findUrl(t){var m=t.match(/https?:\/\/[^\s"'<>]+/);return m?m[0]:''}
+
+$('b1').onclick=async function(){
+  var el=$('r1'),txt=$('t1').value.trim(),u=findUrl(txt);el.innerHTML='';
+  if(!u){line(el,'ko','Aucun lien trouvé dans le texte.');return}
+  line(el,'','Lien trouvé : '+u);
+  var rest=txt.replace(u,'').trim();if(rest)line(el,'','Texte autour du lien : « '+rest+' »');
+  if(/spotify\.com|spotify\.link/.test(u)){
+    var tries=['https://open.spotify.com/oembed?url=','https://embed.spotify.com/oembed?url='],done=false;
+    for(var i=0;i<tries.length&&!done;i++){
+      try{var r=await fetch(tries[i]+encodeURIComponent(u));if(!r.ok)throw new Error('réponse '+r.status);var j=await r.json();
+        line(el,'ok','✓ Spotify ('+tries[i].split('/')[2]+') : nom = « '+j.title+' »');
+        if(j.thumbnail_url)el.innerHTML+='<div class="pl"><img src="'+esc(j.thumbnail_url)+'"><span class="ok">✓ pochette récupérée</span></div>';else line(el,'wa','Pas de pochette dans la réponse.');
+        done=true}catch(e){line(el,'ko','✗ Spotify ('+tries[i].split('/')[2]+') : '+e.message)}
+    }
+    return;
+  }
+  if(/deezer\.(com|page\.link)|link\.deezer\.com|dzr\.page\.link/.test(u)){
+    var id=(u.match(/deezer\.com\/(?:[a-z]{2}\/)?playlist\/(\d+)/)||[])[1];
+    if(id){line(el,'','Lien direct, playlist n° '+id)}else{
+      line(el,'wa','Lien court : on essaie de le résoudre…');
+      try{var r2=await fetch(u,{method:'GET'});line(el,'ok','✓ Lien suivi jusqu’à : '+r2.url);id=(r2.url.match(/playlist\/(\d+)/)||[])[1]}catch(e){line(el,'ko','✗ Impossible de suivre le lien court depuis une page web ('+e.message+')')}
+      try{var o=await jsonp('https://api.deezer.com/oembed?url='+encodeURIComponent(u)+'&format=json');
+        if(o&&o.title){line(el,'ok','✓ Aperçu Deezer (oEmbed) : nom = « '+o.title+' »');if(o.thumbnail_url)el.innerHTML+='<div class="pl"><img src="'+esc(o.thumbnail_url)+'"><span class="ok">✓ pochette récupérée</span></div>'}
+        else line(el,'ko','✗ Aperçu Deezer (oEmbed) : '+esc(JSON.stringify(o).slice(0,150)))}catch(e){line(el,'ko','✗ Aperçu Deezer (oEmbed) : '+e.message)}
+    }
+    if(id){try{var p=await jsonp('https://api.deezer.com/playlist/'+id);
+      if(p.error)throw new Error(p.error.message||'erreur');
+      line(el,'ok','✓ Deezer : nom = « '+p.title+' », '+p.nb_tracks+' titres, de '+(p.creator&&p.creator.name||'?'));
+      el.innerHTML+='<div class="pl"><img src="'+esc(p.picture_medium)+'"><span class="ok">✓ pochette récupérée</span></div>'}catch(e){line(el,'ko','✗ Deezer playlist : '+e.message)}}
+    return;
+  }
+  line(el,'wa','Lien d’une autre plateforme : pas de test prévu pour l’instant.');
+};
+
+$('b2').onclick=async function(){
+  var el=$('r2'),v=$('t2').value.trim();el.innerHTML='';
+  var id=(v.match(/profile\/(\d+)/)||v.match(/^(\d+)$/)||[])[1];
+  if(!id&&/link\.deezer\.com/.test(v)){line(el,'wa','C’est un lien court : il faut le numéro du profil (visible sur deezer.com).');return}
+  if(!id){line(el,'ko','Numéro de profil introuvable.');return}
+  try{var j=await jsonp('https://api.deezer.com/user/'+id+'/playlists?limit=100');
+    if(j.error)throw new Error(j.error.message||'erreur');
+    var d=j.data||[];line(el,'ok','✓ '+d.length+' playlist(s) récupérée(s) d’un coup'+(j.total?' (total annoncé : '+j.total+')':''));
+    d.slice(0,8).forEach(function(p){el.innerHTML+='<div class="pl"><img src="'+esc(p.picture_small)+'"><span>'+esc(p.title)+' · '+p.nb_tracks+' titres</span></div>'});
+    if(d.length>8)line(el,'','… et '+(d.length-8)+' autres.');
+  }catch(e){line(el,'ko','✗ Profil Deezer : '+e.message+' (profil privé ?)')}
+};
+</script>
+</body>
+</html>
