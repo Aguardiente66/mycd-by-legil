@@ -1167,7 +1167,8 @@ function hfilm(id){
   htint(d);
 }
 /* Fiche teintée avec la couleur dominante de la pochette (si elle se charge) */
-var TINT={};
+var TINT={};try{TINT=JSON.parse(localStorage.getItem('mycd-tint')||'{}')||{}}catch(e){TINT={}}
+function tintKeep(){try{var k=Object.keys(TINT);if(k.length>800)k.slice(0,k.length-800).forEach(function(x){delete TINT[x]});localStorage.setItem('mycd-tint',JSON.stringify(TINT))}catch(e){}}
 function tintSet(f,t,anim){f.style.setProperty('--tc',t[0]);f.style.setProperty('--td',t[1]);if(!anim)f.classList.add('noan');f.classList.add('tint')}
 function htint(d){if(!d.p||!PRE.test(d.p))return;var f0=document.querySelector('#hres .hf');if(TINT[d.p]){if(f0)tintSet(f0,TINT[d.p],false);return}
   var id=d.id,pp=d.p,im=new Image();im.crossOrigin='anonymous';
@@ -1175,8 +1176,8 @@ function htint(d){if(!d.p||!PRE.test(d.p))return;var f0=document.querySelector('
     try{var c=document.createElement('canvas');c.width=c.height=32;var x=c.getContext('2d');x.drawImage(im,0,0,32,32);var p=x.getImageData(0,0,32,32).data}catch(e){return}
     var R=0,G=0,B=0,n=0;for(var i=0;i<p.length;i+=4){var mx=Math.max(p[i],p[i+1],p[i+2]),mn=Math.min(p[i],p[i+1],p[i+2]);if(mx>245&&mn>235)continue;var w=mx-mn+10;R+=p[i]*w;G+=p[i+1]*w;B+=p[i+2]*w;n+=w}
     if(!n)return;R/=n;G/=n;B/=n;var L=(.299*R+.587*G+.114*B)/255;if(L>.55){var k=.55/L;R*=k;G*=k;B*=k}
-    TINT[pp]=[(R|0)+','+(G|0)+','+(B|0),(R*.5|0)+','+(G*.5|0)+','+(B*.5|0)];tintSet(f,TINT[pp],true)};
-  im.src=cov(d.p)+'?t=1'}
+    TINT[pp]=[(R|0)+','+(G|0)+','+(B|0),(R*.5|0)+','+(G*.5|0)+','+(B*.5|0)];tintKeep();tintSet(f,TINT[pp],true)};
+  im.src=cov(d.p,500)}
 var hLogo=0;
 function hfit(){var f=document.querySelector('#hres .hf');if(!f)return;var im=f.querySelector('img,.nop'),sg=document.querySelector('#home .sig');if(!im||!sg)return;
   if(hLogo>0){im.style.height=hLogo+'px';return}
@@ -1366,7 +1367,7 @@ $('hres').addEventListener('click',function(e){var b=e.target.closest('button[da
   else if(k==='type'){HCK=null;hclear();$('hq').focus()}
   else if(k==='x'){HCK=null;hclear()}});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 34';
+$('ver').textContent='Version 35';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
