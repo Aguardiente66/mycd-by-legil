@@ -1133,7 +1133,7 @@ function lisResolve(d){
   var p=lisPlat(d),k=PK[p];if(!k||(d.lk&&(d.lk[k]||d.lk[k+'0']>Date.now()-30*864e5)))return;
   var id=d.id;lkFind(d,k).then(function(u){
     var it=items.filter(function(x){return x.id===id})[0];if(!it)return;it.lk=it.lk||{};
-    if(u){it.lk[k]=u;delete it.lk[k+'0']}else it.lk[k+'0']=Date.now();save();
+    if(u){it.lk[k]=u;delete it.lk[k+'0']}else it.lk[k+'0']=Date.now();it.u=Date.now();save();
     var a=$('lisA');if(a&&hid===id&&u){var t=document.createElement('div');t.innerHTML=lisA(u,p,true);a.replaceWith(t.firstChild)}
   });
 }
@@ -1366,7 +1366,7 @@ $('hres').addEventListener('click',function(e){var b=e.target.closest('button[da
   else if(k==='type'){HCK=null;hclear();$('hq').focus()}
   else if(k==='x'){HCK=null;hclear()}});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 33';
+$('ver').textContent='Version 34';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
