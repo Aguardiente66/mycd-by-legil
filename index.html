@@ -391,6 +391,7 @@ select option{color:#3b4fd8;background:#fff}
 #ed .edact{margin:14px 0 6px}
 #f-man{display:inline;background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0 0 0 4px;text-decoration:underline;color:inherit;font:inherit;cursor:pointer}
 #f-chain{display:block;width:100%;margin:6px 0 0;padding:4px;background:none!important;border:0!important;box-shadow:none!important;font-size:.85rem;text-decoration:underline;color:var(--mut)}
+html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:#8141ed;z-index:2147483647;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1367,7 +1368,7 @@ $('hres').addEventListener('click',function(e){var b=e.target.closest('button[da
   else if(k==='type'){HCK=null;hclear();$('hq').focus()}
   else if(k==='x'){HCK=null;hclear()}});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 37';
+$('ver').textContent='Version 38';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
