@@ -581,7 +581,8 @@ function merge(loc,sv){
   loc.forEach(function(x){var y=m[x.id];if(!y||(x.u||0)>(y.u||0))m[x.id]=x});
   return Object.keys(m).map(function(k){return m[k]});
 }
-try{items=clean(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){items=[];ok=false}
+var stErr='';
+try{items=clean(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){items=[];ok=false;stErr='read'}
 items=items.filter(function(x){return !(x.del&&Date.now()-(x.u||0)>90*86400000)});
 var BK='mycd-last-export';
 // Identifiant d'application Google (public, non secret). Vide = synchronisation Google masquée.
@@ -604,10 +605,23 @@ function panel(p){
 $('bfi').onclick=function(){panel($('pfi').hidden?'pfi':'')};
 $('bpa').onclick=function(){panel($('ppa').hidden?'ppa':'')};
 $('q').addEventListener('input',function(){if(!$('ppa').hidden)panel('')});
+// Place prise dans le navigateur par chaque appli Le Gil (elles partagent le même espace, d'environ 5 Mo).
+function stUse(){
+  var g={'My Films':0,'My Music':0,'My Books':0,'My Playlists':0,'Autres':0},P={'myfilms-':'My Films','mycd-':'My Music','mybooks-':'My Books','mypl-':'My Playlists'};
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k)||'',n='Autres';
+    for(var x in P)if(k.indexOf(x)===0){n=P[x];break}
+    g[n]+=(k.length+v.length)*2}}catch(e){return ''}
+  return Object.keys(g).filter(function(n){return g[n]}).map(function(n){var b=g[n];return n+' '+(b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' Mo':Math.max(1,Math.round(b/1024))+' Ko')}).join(', ');
+}
+function stMsg(){
+  if(stErr==='read')return 'Les données de My Music dans ce téléphone étaient illisibles au démarrage.'+(gOn?' Ta collection revient depuis Google : le message disparaîtra au prochain enregistrement réussi.':' Si tu as un fichier exporté, utilise Importer.');
+  if(stErr==='quota'){var u=stUse();return 'Stockage du navigateur plein : ta collection n’a pas pu être enregistrée dans ce téléphone.'+(gOn?' Elle reste à jour dans ton Google Drive.':' Exporte-la pour ne rien perdre.')+(u?' Place prise : '+u+'.':'')}
+  return 'Le navigateur refuse d’enregistrer dans ce téléphone (navigation privée ?).'+(gOn?' Ta collection reste à jour dans ton Google Drive.':' Exporte régulièrement ta liste, sinon elle sera perdue à la fermeture.');
+}
 function status(){
   $('bpa').dataset.n=!ok||(gOn&&needLogin)?'!':'';
   var m='';
-  if(!ok)m='Stockage du navigateur indisponible : exporte régulièrement ta liste, sinon elle sera perdue à la fermeture.';
+  if(!ok)m=stMsg();
   else if(gOn){
     if(needLogin)m='Reconnexion à Google nécessaire : ouvre les Paramètres (roue dentée) et appuie sur « Se reconnecter ».';
     else if(dirty)m='Modifications non synchronisées'+(lastErr?' : '+lastErr:'')+'. Nouvel essai automatique.';
@@ -716,7 +730,14 @@ function pull(){
 }
 function push(){pull()}
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){ok=false}
+  var js=JSON.stringify(items);
+  try{localStorage.setItem(KEY,js);ok=true;stErr=''}
+  catch(e){
+    var full=e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014);
+    // Stockage plein : on libère la mémoire des couleurs de pochettes (elle se refait toute seule) et on réessaie.
+    try{localStorage.removeItem('mycd-tint');localStorage.setItem(KEY,js);ok=true;stErr=''}
+    catch(e2){ok=false;stErr=full?'quota':'other'}
+  }
   setDirty(true);if(gOn)push();else status();
 }
 function gConnect(){
@@ -1305,7 +1326,10 @@ $('hres').onclick=function(e){
   if(a==='open'&&hid)open(hid);else if(a==='close'){$('hq').value='';hclear()}
 };
 $('totop').onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
-function route(){var l=location.hash==='#liste';$('home').style.display=l?'none':'';$('app').style.display=l?'':'none';$('totop').classList.toggle('on',l);window.scrollTo(0,0);if(l)render();else homeFitSoon()}
+function route(){var l=location.hash==='#liste';
+  // Les Filtres et les Paramètres ne restent pas ouverts quand on change de page.
+  [['pfi','bfi'],['ppa','bpa']].forEach(function(x){$(x[0]).hidden=true;$(x[1]).setAttribute('aria-expanded','false')});$('app').classList.remove('par');
+  $('home').style.display=l?'none':'';$('app').style.display=l?'':'none';$('totop').classList.toggle('on',l);window.scrollTo(0,0);if(l)render();else homeFitSoon()}
 window.addEventListener('hashchange',route);
 /* ---- Accueil plein écran : tout tient dans la hauteur de l'écran ---- */
 function homeFit(){
@@ -1437,7 +1461,7 @@ $('hres').addEventListener('click',function(e){var b=e.target.closest('button[da
   else if(k==='type'){HCK=null;hclear();$('hq').focus()}
   else if(k==='x'){HCK=null;hclear()}});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SC.open)scanClose()});
-$('ver').textContent='Version 42';
+$('ver').textContent='Version 43';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
