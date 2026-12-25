@@ -1,8 +1,8 @@
 // Mise en mémoire de l'application pour qu'elle s'ouvre sans réseau.
 // Pour forcer une mise à jour chez tous les appareils, changer V.
 // Seuls les caches « mycd- » sont gérés ici : d'autres sites du même compte partagent le même espace de stockage.
-const V = 'mycd-v39', IMG = 'mycd-img-v2', OLD_IMG = 'mycd-img-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'confidentialite.html'];
+const V = 'mycd-v40', IMG = 'mycd-img-v2', OLD_IMG = 'mycd-img-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'confidentialite.html', 'mentions-legales.html'];
 
 self.addEventListener('install', e => {
   // 'reload' : on ignore la copie gardée par le navigateur (GitHub Pages la garde jusqu'à 10 minutes).
